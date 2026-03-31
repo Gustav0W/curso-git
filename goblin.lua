@@ -6,7 +6,7 @@ local goblinConfig = {
   lookType = 58,
   groupId = "goblins",
 
-  speed = 320,
+  speed = 315,
   healthFactor = 1,
   weakFromPower = 680,
 
@@ -24,8 +24,8 @@ local goblinConfig = {
   },
 
   attacks = {
-    { target = true, cooldown = 2000, chance = 100, subname = "basic", range = 1, script = "goblins/goblin_knife_basic.lua", attackPercent = 25 },
-    { target = true, cooldown = 4000, chance = 50, subname = "special", range = 1, script = "goblins/goblin_knife_special.lua", attackPercent = 35 }
+    { target = true, cooldown = 3000, chance = 100, subname = "basic", range = 1, script = "goblins/goblin_knife_basic.lua", attackPercent = 25 },
+    { target = true, cooldown = 5000, chance = 50, subname = "special", range = 1, script = "goblins/goblin_knife_special.lua", attackPercent = 35 }
   }
 }
 
