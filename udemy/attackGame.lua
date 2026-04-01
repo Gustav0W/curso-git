@@ -11,13 +11,25 @@ while keepPlaying do
         armorPenetration = attack - defense
         damage = math.max(0, armorPenetration)
 
-        if damage >= 0 then
-            health = health - damage
+        health = health - damage
+
+        if attack >= 20 then
+            print(i .. " Ataque Critico!")
+        elseif attack < 20 then
+            print(i .. " Ataque")
         end
-        print(i .. " Ataque")
         print("Dano causado: " .. damage)
         print("Vida atual: " .. health)
         print("====================")
+
+        if health <= 0 then
+            print("Que pena, voce morreu. Tenta de novo!")
+            break
+        end
+    end
+
+    if health > 0 then
+        print("Parabens, voce sobreviveu! Vida restante: " .. health)
     end
 
     io.write("Tentar novamente ?(s/n): ")
@@ -28,7 +40,7 @@ while keepPlaying do
     elseif string.lower(answer) == 's' then
         keepPlaying = true
     else
-        io.write("Comando inválido, saindo do programa...")
+        io.write("Comando invalido, saindo do programa...")
         break
     end
 end
