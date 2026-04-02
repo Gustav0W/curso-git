@@ -1,0 +1,94 @@
+function validate(name, age)
+    if #name < 4 then
+        return false, print("O nome deve ter pelo menos 4 caracteres")
+    end
+    if tonumber(age) < 18 then
+        return false, print("O usuario precisa ter mais de 18 anos") -- No exercício está: A idade deve ser maior que 18, por isso não é <=
+    end
+    return true
+end
+
+function format(name)
+    before = string.sub(name, 1, 1)
+    after = string.sub(name, 2, #name)
+
+    name = (string.upper(before) .. string.lower(after))
+
+    return name
+end
+
+function createUser(users)
+    io.write("Informe o nome do novo usuario: ")
+    userName = io.read()
+    userName = format(userName)
+
+    io.write("Informe a idade do novo usuario: ")
+    userAge = io.read()
+
+    if validate(userName, userAge) then
+        table.insert(users.name, userName)
+
+        table.insert(users.age, userAge)
+
+        return users
+    else
+        return error("Condicoes nao atendidas")
+    end
+end
+
+function removeUser(list)
+    io.write("Informe o indice do usuario que deseja remover: ")
+    local userIndex = tonumber(io.read())
+
+    if userIndex and userIndex > 0 and userIndex <= #list.name then
+        table.remove(list.name, userIndex)
+        table.remove(list.age, userIndex)
+        print("Usuario removido")
+    else
+        print("Usuario nao encontrado")
+    end
+end
+
+function showUsers(list)
+    print("=======================")
+    for i = 1, #list.name do
+        io.write(i .. " - " .. "Nome: " .. list.name[i] .. " - " .. "Idade: " .. list.age[i] .. "\n")
+    end
+    print("=======================")
+end
+
+users = {
+    name = { "Gustavo", "Arthur", "Laura" },
+    age = { 21, 20, 20 }
+}
+
+while true do
+    os.execute("cls")
+
+    print("=======================")
+    print(" 1 - Criar novo usuario")
+    print(" 2 - Deletar usuario")
+    print(" 3 - Mostrar usuarios")
+    print(" 4 - Sair")
+    print("=======================")
+    io.write("O que voce deseja: ")
+    answer = tonumber(io.read())
+
+    if answer == 1 then
+        createUser(users)
+        showUsers(users)
+        io.read()
+
+    elseif answer == 2 then
+        removeUser(users)
+        showUsers(users)
+        io.read()
+
+    elseif answer == 3 then
+        showUsers(users)
+        io.read()
+
+    elseif answer == 4 then
+        break
+    end
+end
