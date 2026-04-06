@@ -33,7 +33,32 @@ local function displayBattlefield(playerGrid, enemyGrid)
     print("|===========================================|")
 end
 
-userBattleCamp = gridGenerator(userBattleCamp)
-enemyBattleCamp = gridGenerator(enemyBattleCamp)
+function placeShips(playerGrid, enemyGrid)
+        for i = 1, 5 do
+        os.execute("cls")
 
-displayBattlefield(userBattleCamp, enemyBattleCamp)
+        displayBattlefield(playerGrid, enemyGrid)
+        io.write("Informe onde posicionar o barco: ")
+        coordinate = io.read()
+
+        local line = tonumber(string.sub(coordinate, 1, 1))
+        local column = tonumber(string.sub(coordinate, 2, 2))
+
+        for x, lineGrid in ipairs(playerGrid) do
+            for y, columnGrid in ipairs(lineGrid) do
+                if x == line and y == column then
+                playerGrid[x][y] = "B"
+                end
+            end
+        end
+
+        os.execute("cls")
+
+        displayBattlefield(playerGrid, enemyGrid)
+    end
+end
+
+local playerGrid = gridGenerator(playerGrid)
+local enemyGrid = gridGenerator(enemyGrid)
+
+placeShips(playerGrid, enemyGrid)
