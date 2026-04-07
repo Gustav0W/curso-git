@@ -10,10 +10,10 @@ function gridGenerator()
 end
 
 function displayBattlefield(playerGrid, enemyGrid)
-    print("|===========================================|")
-    print("|        JOGADOR      |       INIMIGO       |")
-    print("|===========================================|")
-    print("|       1 2 3 4 5     |      1 2 3 4 5      |")
+    print("|==========================================|")
+    print("|        PLAYER      |        ENEMY        |")
+    print("|==========================================|")
+    print("|       1 2 3 4 5    |      1 2 3 4 5      |")
 
     for x, playerLine in ipairs(playerGrid) do
         local playerText = x .. " | "
@@ -28,9 +28,9 @@ function displayBattlefield(playerGrid, enemyGrid)
             enemyText = enemyText .. columnEnemyValue .. " "
         end
 
-        print("|   " .. playerText .. "    |  " .. enemyText .. "     |")
+        print("|   " .. playerText .. "   |  " .. enemyText .. "     |")
     end
-    print("|===========================================|")
+    print("|==========================================|")
 end
 
 function placePlayerShips(playerGrid, enemyGrid)
@@ -43,17 +43,17 @@ function placePlayerShips(playerGrid, enemyGrid)
 
             displayBattlefield(playerGrid, enemyGrid)
 
-            io.write("Informe onde posicionar o barco (xy): ")
+            io.write("Enter boat coordinates (xy): ")
             local coordinate = io.read()
 
             line = tonumber(string.sub(coordinate, 1, 1))
             column = tonumber(string.sub(coordinate, 2, 2))
 
             if line == nil or column == nil or line <= 0 or line >= 6 or column <= 0 or column >= 6 then
-                print("Coordenadas invalidas! (ambos numeros de 1 a 5)")
+                print("Invalid coordinates! (Enter two numbers from 1 to 5)")
                 io.read()
             elseif playerGrid[line][column] == "B" then
-                print("Ja existe um barco nessa posicao!")
+                print("There is already a boat in this position!")
                 io.read()
             else
                 isCoordinateValid = true
@@ -98,7 +98,7 @@ function playerAttacksEnemy(playerGrid, enemyGrid, points)
     local message = " "
 
     while isCoordinateValid == false do
-        io.write("Hora de atacar Capitao! Mostre as coordenadas (x/y): ")
+        io.write("Time to strike Captain! Show the coordinates (x/y): ")
         local coordinate = io.read()
 
         line = tonumber(string.sub(coordinate, 1, 1))
@@ -106,7 +106,13 @@ function playerAttacksEnemy(playerGrid, enemyGrid, points)
 
         if line == nil or column == nil or line <= 0 or line >= 6 or column <= 0 or column >= 6 then
             isCoordinateValid = false
-            print("Coordenadas Invalidas, tente novamente (ambos numeros de 1 a 5)")
+            print("Invalid Coordinates, try again (Both numbers from 1 to 5)")
+            io.read()
+            os.execute("cls")
+            displayBattlefield(playerGrid, enemyGrid)
+
+        elseif enemyGrid[line][column] == "X" or enemyGrid[line][column] == "O" then
+            print("You've already shot at this location! Choose another one, quick!")
             io.read()
             os.execute("cls")
             displayBattlefield(playerGrid, enemyGrid)
@@ -119,11 +125,11 @@ function playerAttacksEnemy(playerGrid, enemyGrid, points)
         for y, enemyColumn in ipairs(enemyLine) do
             if x == line and y == column and enemyGrid[x][y] == "." then
                 enemyGrid[x][y] = "O"
-                message = "Errouuuu tome do Faustao"
+                message = "\"You missed it!\" Faustao shouted"
             elseif x == line and y == column and enemyGrid[x][y] == "B" then
                 enemyGrid[x][y] = "X"
                 points = points + 1
-                message = "Acertouuu, boa!"
+                message = "You hit it! Well done"
             end
         end
     end
@@ -155,10 +161,10 @@ function enemyAttacksPlayer(playerGrid, enemyGrid, life)
             if attackX == x and attackY == y and playerGrid[x][y] == "B" then
                 playerGrid[x][y] = "X"
                 life = life - 1
-                message = "Voce foi atingido!"
+                message = "You've been hit!"
             elseif attackX == x and attackY == y and playerGrid[x][y] == "." then
                 playerGrid[x][y] = "O"
-                message = "Eles erraram! Acerte eles com tudo!"
+                message = "They missed! Hit them with everything you got!"
             end
         end
     end
@@ -186,9 +192,9 @@ while true do
     io.read()
 
     if playerPoints >= 5 then
-        print("Você ganhou ebaaaa")
+        print("You won, you are so good at this game")
     end
     if playerLife <= 0 then
-        print("Você perdeu que tristeza")
+        print("You lost, what a shame")
     end
 end
