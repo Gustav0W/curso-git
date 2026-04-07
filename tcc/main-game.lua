@@ -10,6 +10,8 @@ function gridGenerator()
 end
 
 function displayBattlefield(playerGrid, enemyGrid)
+    local showEnemyShips = true
+
     print("|==========================================|")
     print("|        PLAYER      |        ENEMY        |")
     print("|==========================================|")
@@ -70,18 +72,22 @@ function placePlayerShips(playerGrid, enemyGrid)
     end
 end
 
-function placeEnemyShips(playerGrid, enemyGrid, showEnemyShips)
+function placeEnemyShips(playerGrid, enemyGrid)
     math.randomseed(os.time())
 
     for i = 1, 5 do
-        local sortX = math.random(1, 5)
-        local sortY = math.random(1, 5)
+        local isCoordinateValid = false
 
-        if showEnemyShips == true then
+        while isCoordinateValid == false do
+
+            local sortX = math.random(1, 5)
+            local sortY = math.random(1, 5)
+
             for x, enemyLine in ipairs(enemyGrid) do
                 for y, enemyColumn in ipairs(enemyGrid) do
-                    if sortX == x and sortY == y and enemyGrid[x][y] == "." then
+                    if sortX == x and sortY == y and enemyGrid[x][y] == "." and enemyGrid[x][y] ~= "B" then
                         enemyGrid[x][y] = "B"
+                        isCoordinateValid = true
                     end
                 end
             end
@@ -175,26 +181,40 @@ function enemyAttacksPlayer(playerGrid, enemyGrid, life)
     return life
 end
 
-local playerLife = 5
-local playerPoints = 0
-local playerGrid = gridGenerator()
-local enemyGrid = gridGenerator()
+function keepPlayingFunction()
+    io.write("Do you wanna keep playing ? (y/n): ")
+    local answer = string.lower(io.read())
 
-local showEnemyShips = true
-
-placePlayerShips(playerGrid, enemyGrid)
-placeEnemyShips(playerGrid, enemyGrid, showEnemyShips)
-
-while true do
-    playerPoints = playerAttacksEnemy(playerGrid, enemyGrid, playerPoints)
-    io.read()
-    playerLife = enemyAttacksPlayer(playerGrid, enemyGrid, playerLife)
-    io.read()
-
-    if playerPoints >= 5 then
-        print("You won, you are so good at this game")
+    if answer == "n" then
+        return false
     end
-    if playerLife <= 0 then
-        print("You lost, what a shame")
+    return true
+end
+
+local keepPlaying = true
+
+while keepPlaying == true do
+    local playerLife = 5
+    local playerPoints = 0
+    local playerGrid = gridGenerator()
+    local enemyGrid = gridGenerator()
+
+    placePlayerShips(playerGrid, enemyGrid)
+    placeEnemyShips(playerGrid, enemyGrid, showEnemyShips)
+
+    while playerPoints <= 5 or playerLife >= 0 do
+        playerPoints = playerAttacksEnemy(playerGrid, enemyGrid, playerPoints)
+        io.read()
+        playerLife = enemyAttacksPlayer(playerGrid, enemyGrid, playerLife)
+
+        if playerPoints >= 5 then
+            print("You won, you are so good at this game")
+            break
+        end
+        if playerLife <= 0 then
+            print("You lost, what a shame")
+            break
+        end
     end
+    keepPlaying = keepPlayingFunction()
 end
