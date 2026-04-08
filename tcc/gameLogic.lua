@@ -1,48 +1,8 @@
-function gridGenerator()
-    local object = {
-        { ".", ".", ".", ".", "." },
-        { ".", ".", ".", ".", "." },
-        { ".", ".", ".", ".", "." },
-        { ".", ".", ".", ".", "." },
-        { ".", ".", ".", ".", "." }
-    }
-    return object
-end
+local grid = require("curso-git.tcc.gridLogic")
 
-function displayBattlefield(playerGrid, enemyGrid)
-    local showEnemyShips = true
+local game = {}
 
-    print("|==========================================|")
-    print("|        PLAYER      |        ENEMY        |")
-    print("|==========================================|")
-    print("|       1 2 3 4 5    |      1 2 3 4 5      |")
-
-    for x, playerLine in ipairs(playerGrid) do
-        local playerText = x .. " | "
-        local enemyText = x .. " | "
-
-        for y, columnUserValue in ipairs(playerLine) do
-            playerText = playerText .. columnUserValue .. " "
-        end
-
-
-        local enemyLine = enemyGrid[x]
-        for y, columnEnemyValue in ipairs(enemyLine) do
-
-            local realText = columnEnemyValue
-
-            if columnEnemyValue == "B" and showEnemyShips == false then
-                realText = "."
-            end
-                enemyText = enemyText .. realText .. " "
-        end
-
-        print("|   " .. playerText .. "   |  " .. enemyText .. "     |")
-    end
-    print("|==========================================|")
-end
-
-function placePlayerShips(playerGrid, enemyGrid)
+function game.placePlayerShips(playerGrid, enemyGrid)
     for i = 1, 5 do
         local isCoordinateValid = false
         local line, column
@@ -50,7 +10,7 @@ function placePlayerShips(playerGrid, enemyGrid)
         while isCoordinateValid == false do
             os.execute("cls")
 
-            displayBattlefield(playerGrid, enemyGrid)
+            grid.displayBattlefield(playerGrid, enemyGrid)
 
             io.write("Enter boat coordinates (xy): ")
             local coordinate = io.read()
@@ -79,7 +39,7 @@ function placePlayerShips(playerGrid, enemyGrid)
     end
 end
 
-function placeEnemyShips(playerGrid, enemyGrid, enemyShipsCoordinates)
+function game.placeEnemyShips(playerGrid, enemyGrid, enemyShipsCoordinates)
     math.randomseed(os.time())
 
     for i = 1, 5 do
@@ -102,10 +62,10 @@ function placeEnemyShips(playerGrid, enemyGrid, enemyShipsCoordinates)
     end
 
     os.execute("cls")
-    displayBattlefield(playerGrid, enemyGrid)
+    grid.displayBattlefield(playerGrid, enemyGrid)
 end
 
-function playerAttacksEnemy(playerGrid, enemyGrid, points, misses)
+function game.playerAttacksEnemy(playerGrid, enemyGrid, points, misses)
     local column, line
     local isCoordinateValid = false
     local message = " "
@@ -122,13 +82,13 @@ function playerAttacksEnemy(playerGrid, enemyGrid, points, misses)
             print("Invalid Coordinates, try again (Both numbers from 1 to 5)")
             io.read()
             os.execute("cls")
-            displayBattlefield(playerGrid, enemyGrid)
+            grid.displayBattlefield(playerGrid, enemyGrid)
 
         elseif enemyGrid[line][column] == "X" or enemyGrid[line][column] == "O" then
             print("You've already shot at this location! Choose another one, quick!")
             io.read()
             os.execute("cls")
-            displayBattlefield(playerGrid, enemyGrid)
+            grid.displayBattlefield(playerGrid, enemyGrid)
         else
             isCoordinateValid = true
         end
@@ -149,13 +109,13 @@ function playerAttacksEnemy(playerGrid, enemyGrid, points, misses)
     end
 
     os.execute("cls")
-    displayBattlefield(playerGrid, enemyGrid)
+    grid.displayBattlefield(playerGrid, enemyGrid)
     print(message)
 
     return points, misses
 end
 
-function enemyAttacksPlayer(playerGrid, enemyGrid, life)
+function game.enemyAttacksPlayer(playerGrid, enemyGrid, life)
     math.randomseed(os.time())
     local attackX, attackY
     local isTargetValid = false
@@ -184,12 +144,12 @@ function enemyAttacksPlayer(playerGrid, enemyGrid, life)
     end
 
     os.execute("cls")
-    displayBattlefield(playerGrid, enemyGrid)
+    grid.displayBattlefield(playerGrid, enemyGrid)
     print(message)
     return life
 end
 
-function keepPlayingFunction()
+function game.keepPlayingFunction()
     io.write("Do you wanna keep playing ? (y/n): ")
     local answer = string.lower(io.read())
 
@@ -199,32 +159,35 @@ function keepPlayingFunction()
     return true
 end
 
-local keepPlaying = true
+function game.playGame()
+    local keepPlaying = true
 
-while keepPlaying == true do
-    local playerLife = 5
-    local playerPoints = 0
-    local missedAttacks = 0
-    local playerGrid = gridGenerator()
-    local enemyGrid = gridGenerator()
+    while keepPlaying == true do
+        local playerLife = 5
+        local playerPoints = 0
+        local missedAttacks = 0
+        local playerGrid = grid.gridGenerator()
+        local enemyGrid = grid.gridGenerator()
 
-    placePlayerShips(playerGrid, enemyGrid)
-    placeEnemyShips(playerGrid, enemyGrid)
+        game.placePlayerShips(playerGrid, enemyGrid)
+        game.placeEnemyShips(playerGrid, enemyGrid)
 
-    while playerPoints <= 5 or playerLife >= 0 do
-        playerPoints, missedAttacks = playerAttacksEnemy(playerGrid, enemyGrid, playerPoints, missedAttacks)
-        io.read()
-        playerLife = enemyAttacksPlayer(playerGrid, enemyGrid, playerLife)
-        print("Life: " .. playerLife .. " | Strikes: " .. playerPoints .. " | Misses: " .. missedAttacks)
-
-        if playerPoints >= 5 then
-            print("You won, you are so good at this game")
-            break
+        while playerPoints <= 5 or playerLife >= 0 do
+            playerPoints, missedAttacks = game.playerAttacksEnemy(playerGrid, enemyGrid, playerPoints, missedAttacks)
+            io.read()
+            if playerPoints >= 5 then
+                print("You won, you are so good at this game")
+                break
+            end
+            if playerLife <= 0 then
+                print("You lost, what a shame")
+                break
+            end
+            playerLife = game.enemyAttacksPlayer(playerGrid, enemyGrid, playerLife)
         end
-        if playerLife <= 0 then
-            print("You lost, what a shame")
-            break
-        end
+        print("LOGS: Life: " .. playerLife .. " | Strikes: " .. playerPoints .. " | Misses: " .. missedAttacks)
+        keepPlaying = game.keepPlayingFunction()
     end
-    keepPlaying = keepPlayingFunction()
 end
+
+return game
