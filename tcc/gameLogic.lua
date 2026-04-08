@@ -28,14 +28,7 @@ function game.placePlayerShips(playerGrid, enemyGrid)
                 isCoordinateValid = true
             end
         end
-
-        for x, lineGrid in ipairs(playerGrid) do
-            for y, columnGrid in ipairs(lineGrid) do
-                if x == line and y == column then
-                    playerGrid[x][y] = "B"
-                end
-            end
-        end
+        playerGrid[line][column] = "B"
     end
 end
 
@@ -50,13 +43,9 @@ function game.placeEnemyShips(playerGrid, enemyGrid, enemyShipsCoordinates)
             local sortX = math.random(1, 5)
             local sortY = math.random(1, 5)
 
-            for x, enemyLine in ipairs(enemyGrid) do
-                for y, enemyColumn in ipairs(enemyGrid) do
-                    if sortX == x and sortY == y and enemyGrid[x][y] == "." and enemyGrid[x][y] ~= "B" then
-                            enemyGrid[x][y] = "B"
-                        isCoordinateValid = true
-                    end
-                end
+            if enemyGrid[sortX][sortY] == "." and enemyGrid[sortX][sortY] ~= "B" then
+                enemyGrid[sortX][sortY] = "B"
+                isCoordinateValid = true
             end
         end
     end
@@ -94,18 +83,14 @@ function game.playerAttacksEnemy(playerGrid, enemyGrid, points, misses)
         end
     end
 
-    for x, enemyLine in ipairs(enemyGrid) do
-        for y, enemyColumn in ipairs(enemyLine) do
-            if x == line and y == column and enemyGrid[x][y] == "." then
-                enemyGrid[x][y] = "O"
-                misses = misses + 1
-                message = "\"You missed it!\" Faustao shouted"
-            elseif x == line and y == column and enemyGrid[x][y] == "B" then
-                enemyGrid[x][y] = "X"
-                points = points + 1
-                message = "You hit it! Well done"
-            end
-        end
+    if enemyGrid[line][column] == "." then
+        enemyGrid[line][column] = "O"
+        misses = misses + 1
+        message = "\"You missed it!\" Faustao shouted"
+    elseif enemyGrid[line][column] == "B" then
+        enemyGrid[line][column] = "X"
+        points = points + 1
+        message = "You hit it! Well done"
     end
 
     os.execute("cls")
@@ -130,17 +115,13 @@ function game.enemyAttacksPlayer(playerGrid, enemyGrid, life)
         end
     end
 
-    for x, playerLine in ipairs(playerGrid) do
-        for y, playerColumn in ipairs(playerLine) do
-            if attackX == x and attackY == y and playerGrid[x][y] == "B" then
-                playerGrid[x][y] = "X"
-                life = life - 1
-                message = "You've been hit!"
-            elseif attackX == x and attackY == y and playerGrid[x][y] == "." then
-                playerGrid[x][y] = "O"
-                message = "They missed! Hit them with everything you got!"
-            end
-        end
+    if playerGrid[attackX][attackY] == "B" then
+        playerGrid[attackX][attackY] = "X"
+        life = life - 1
+        message = "You've been hit!"
+    elseif playerGrid[attackX][attackY] == "." then
+        playerGrid[attackX][attackY] = "O"
+        message = "They missed! Hit them with everything you got!"
     end
 
     os.execute("cls")
