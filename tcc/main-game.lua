@@ -25,9 +25,16 @@ function displayBattlefield(playerGrid, enemyGrid)
             playerText = playerText .. columnUserValue .. " "
         end
 
+
         local enemyLine = enemyGrid[x]
         for y, columnEnemyValue in ipairs(enemyLine) do
-            enemyText = enemyText .. columnEnemyValue .. " "
+
+            local realText = columnEnemyValue
+
+            if columnEnemyValue == "B" and showEnemyShips == false then
+                realText = "."
+            end
+                enemyText = enemyText .. realText .. " "
         end
 
         print("|   " .. playerText .. "   |  " .. enemyText .. "     |")
@@ -72,7 +79,7 @@ function placePlayerShips(playerGrid, enemyGrid)
     end
 end
 
-function placeEnemyShips(playerGrid, enemyGrid)
+function placeEnemyShips(playerGrid, enemyGrid, enemyShipsCoordinates)
     math.randomseed(os.time())
 
     for i = 1, 5 do
@@ -86,7 +93,7 @@ function placeEnemyShips(playerGrid, enemyGrid)
             for x, enemyLine in ipairs(enemyGrid) do
                 for y, enemyColumn in ipairs(enemyGrid) do
                     if sortX == x and sortY == y and enemyGrid[x][y] == "." and enemyGrid[x][y] ~= "B" then
-                        enemyGrid[x][y] = "B"
+                            enemyGrid[x][y] = "B"
                         isCoordinateValid = true
                     end
                 end
@@ -200,12 +207,13 @@ while keepPlaying == true do
     local enemyGrid = gridGenerator()
 
     placePlayerShips(playerGrid, enemyGrid)
-    placeEnemyShips(playerGrid, enemyGrid, showEnemyShips)
+    placeEnemyShips(playerGrid, enemyGrid)
 
     while playerPoints <= 5 or playerLife >= 0 do
         playerPoints = playerAttacksEnemy(playerGrid, enemyGrid, playerPoints)
         io.read()
         playerLife = enemyAttacksPlayer(playerGrid, enemyGrid, playerLife)
+        print("Life: " .. playerLife .. " | Points: " .. playerPoints)
 
         if playerPoints >= 5 then
             print("You won, you are so good at this game")
