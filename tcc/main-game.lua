@@ -105,7 +105,7 @@ function placeEnemyShips(playerGrid, enemyGrid, enemyShipsCoordinates)
     displayBattlefield(playerGrid, enemyGrid)
 end
 
-function playerAttacksEnemy(playerGrid, enemyGrid, points)
+function playerAttacksEnemy(playerGrid, enemyGrid, points, misses)
     local column, line
     local isCoordinateValid = false
     local message = " "
@@ -138,6 +138,7 @@ function playerAttacksEnemy(playerGrid, enemyGrid, points)
         for y, enemyColumn in ipairs(enemyLine) do
             if x == line and y == column and enemyGrid[x][y] == "." then
                 enemyGrid[x][y] = "O"
+                misses = misses + 1
                 message = "\"You missed it!\" Faustao shouted"
             elseif x == line and y == column and enemyGrid[x][y] == "B" then
                 enemyGrid[x][y] = "X"
@@ -151,7 +152,7 @@ function playerAttacksEnemy(playerGrid, enemyGrid, points)
     displayBattlefield(playerGrid, enemyGrid)
     print(message)
 
-    return points
+    return points, misses
 end
 
 function enemyAttacksPlayer(playerGrid, enemyGrid, life)
@@ -203,6 +204,7 @@ local keepPlaying = true
 while keepPlaying == true do
     local playerLife = 5
     local playerPoints = 0
+    local missedAttacks = 0
     local playerGrid = gridGenerator()
     local enemyGrid = gridGenerator()
 
@@ -210,10 +212,10 @@ while keepPlaying == true do
     placeEnemyShips(playerGrid, enemyGrid)
 
     while playerPoints <= 5 or playerLife >= 0 do
-        playerPoints = playerAttacksEnemy(playerGrid, enemyGrid, playerPoints)
+        playerPoints, missedAttacks = playerAttacksEnemy(playerGrid, enemyGrid, playerPoints, missedAttacks)
         io.read()
         playerLife = enemyAttacksPlayer(playerGrid, enemyGrid, playerLife)
-        print("Life: " .. playerLife .. " | Points: " .. playerPoints)
+        print("Life: " .. playerLife .. " | Strikes: " .. playerPoints .. " | Misses: " .. missedAttacks)
 
         if playerPoints >= 5 then
             print("You won, you are so good at this game")
