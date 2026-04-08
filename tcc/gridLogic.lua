@@ -14,13 +14,12 @@ end
 function grid.displayBattlefield(playerGrid, enemyGrid)
     local showEnemyShips = true
 
-    print("|==========================================|")
-    print("|        PLAYER      |        ENEMY        |")
-    print("|==========================================|")
-    print("|       1 2 3 4 5    |      1 2 3 4 5      |")
-
+    print("|========================================|")
+    print("|       PLAYER      |        ENEMY       |")
+    print("|========================================|")
+    print("|   x | y 1 2 3 4 5 |      1 2 3 4 5     |")
     for x, playerLine in ipairs(playerGrid) do
-        local playerText = x .. " | "
+        local playerText = x .. " |   "
         local enemyText = x .. " | "
 
         for y, columnUserValue in ipairs(playerLine) do
@@ -39,9 +38,9 @@ function grid.displayBattlefield(playerGrid, enemyGrid)
                 enemyText = enemyText .. realText .. " "
         end
 
-        print("|   " .. playerText .. "   |  " .. enemyText .. "     |")
+        print("|   " .. playerText .. "|  " .. enemyText .. "    |")
     end
-    print("|==========================================|")
+    print("|========================================|")
 end
 
 return grid
